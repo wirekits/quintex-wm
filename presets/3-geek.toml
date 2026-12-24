@@ -1,0 +1,43 @@
+name = "Geek"
+font = "Cascadia Mono"
+
+[colors]
+background = "#0b0f0c"
+accent = "#5cff8f"
+accent2 = "#22d3c5"
+text = "#d8ffe4"
+
+[style]
+surface = "solid"
+edge = "accent"
+edge_width = 1
+plates = "square"
+tint = "accent"
+
+[bar]
+style = "islands"
+height = 28
+margin = 8
+radius = 4
+opacity = 0.85
+title = "center"
+media = "left"
+
+[dock]
+wide = true
+align = "left"
+icon_size = 30
+margin = 0
+radius = 0
+opacity = 0.85
+magnify = 1.0
+indicator = "line"
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify"]
+
+[launcher]
+view = "window"
+columns = 6
+rows = 4
+icon_size = 40
+opacity = 0.92
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify", "Claude", "Blender 5.3", "Settings"]

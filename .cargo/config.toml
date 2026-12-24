@@ -1,0 +1,3 @@
+# Библиотека C внутри exe: на чужом компьютере её может не быть.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

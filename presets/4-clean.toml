@@ -1,0 +1,5 @@
+name = "Clean"
+
+[launcher]
+key = "win"
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify", "Claude", "Blender 5.3", "Settings"]

@@ -1,0 +1,35 @@
+name = "Aurora"
+
+[colors]
+background = "#191724"
+accent = "#c4a7e7"
+accent2 = "#ebbcba"
+text = "#e0def4"
+
+[style]
+surface = "gradient"
+blur = "medium"
+grain = 0.35
+plates = "circle"
+
+[island]
+align = "center"
+shows = "load"
+radius = 24
+opacity = 0.75
+
+[dock]
+icon_size = 48
+gap = 12
+margin = 12
+radius = 34
+opacity = 0.6
+magnify = 1.35
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify"]
+
+[launcher]
+view = "window"
+columns = 6
+rows = 3
+opacity = 0.75
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify", "Claude", "Blender 5.3", "Settings"]

@@ -1,0 +1,46 @@
+name = "Neon"
+
+[colors]
+background = "#0b0a16"
+accent = "#ff2a6d"
+accent2 = "#05d9e8"
+text = "#d1f7ff"
+
+[style]
+edge = "gradient"
+edge_width = 2
+glow = 0.7
+grain = 0.15
+
+[windows]
+border = "accent"
+
+[bar]
+style = "islands"
+height = 34
+margin = 10
+radius = 17
+opacity = 0.6
+title = "left"
+media = "center"
+
+[dock]
+icon_size = 44
+margin = 14
+radius = 24
+opacity = 0.5
+magnify = 1.4
+indicator = "glow"
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify"]
+
+[clock]
+digits = "stack"
+ink = "duo"
+horizontal = "right"
+vertical = "middle"
+size = 170
+margin = 90
+
+[launcher]
+opacity = 0.7
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify", "Claude", "Blender 5.3", "Settings"]

@@ -1,0 +1,58 @@
+name = "Poster"
+font = "Bahnschrift"
+
+[colors]
+
+[style]
+surface = "clear"
+plates = "off"
+
+[dock]
+icon_size = 40
+margin = 4
+opacity = 0.0
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify"]
+
+[launcher]
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify", "Claude", "Blender 5.3", "Settings"]
+
+[[widgets]]
+kind = "text"
+text = "{upper:date:%A}"
+size = 230
+weight = "heavy"
+w = 1900
+alpha = 0.92
+x = 0.5
+y = 0.4
+
+[[widgets]]
+kind = "shape"
+figure = "line"
+w = 520
+h = 6
+thick = 4
+color = "accent"
+color2 = "accent2"
+x = 0.5
+y = 0.565
+
+[[widgets]]
+kind = "text"
+text = "{date:%e %B}   *{time}*"
+size = 34
+align = "center"
+w = 900
+x = 0.5
+y = 0.6
+
+[[widgets]]
+kind = "text"
+text = "{title}  ·  {artist}"
+size = 17
+align = "center"
+color = "muted"
+when = "music"
+w = 900
+x = 0.5
+y = 0.655

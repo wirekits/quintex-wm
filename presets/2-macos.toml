@@ -1,0 +1,10 @@
+name = "macOS"
+
+[bar]
+
+[dock]
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify"]
+
+[launcher]
+key = "win"
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify", "Claude", "Blender 5.3", "Settings"]

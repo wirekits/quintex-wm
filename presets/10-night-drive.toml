@@ -1,0 +1,82 @@
+name = "Night drive"
+font = "Bahnschrift"
+
+[colors]
+background = "#160b24"
+accent = "#ff5fa2"
+accent2 = "#ffb454"
+text = "#ffeef8"
+
+[style]
+surface = "gradient"
+edge = "gradient"
+glow = 0.35
+plates = "circle"
+
+[island]
+shows = "clock"
+radius = 24
+
+[dock]
+icon_size = 44
+margin = 12
+radius = 30
+gap = 12
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify"]
+
+[launcher]
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify", "Claude", "Blender 5.3", "Settings"]
+
+[[widgets]]
+kind = "visualizer"
+wave = "ring"
+w = 430
+h = 430
+count = 56
+color = "accent"
+color2 = "accent2"
+x = 0.5
+y = 0.44
+
+[[widgets]]
+kind = "text"
+text = "{time}"
+size = 64
+weight = "bold"
+align = "center"
+w = 400
+x = 0.5
+y = 0.455
+
+[[widgets]]
+kind = "text"
+text = "{date:%A}"
+size = 18
+align = "center"
+color = "accent2"
+w = 400
+x = 0.5
+y = 0.512
+
+[[widgets]]
+kind = "player"
+w = 230
+h = 330
+size = 16
+sheet = "theme"
+padding = 16
+when = "music"
+x = 0.035
+y = 0.5
+
+[[widgets]]
+kind = "visualizer"
+wave = "mirror"
+w = 700
+h = 60
+count = 90
+color = "accent"
+color2 = "accent2"
+alpha = 0.55
+x = 0.5
+y = 0.86

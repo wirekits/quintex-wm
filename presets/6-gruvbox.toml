@@ -1,0 +1,40 @@
+name = "Gruvbox"
+font = "Cascadia Code"
+
+[colors]
+background = "#282828"
+accent = "#fe8019"
+accent2 = "#fabd2f"
+text = "#ebdbb2"
+
+[style]
+surface = "solid"
+edge = "off"
+plates = "off"
+
+[bar]
+height = 30
+margin = 0
+radius = 0
+opacity = 1.0
+title = "center"
+media = "off"
+
+[dock]
+align = "left"
+icon_size = 34
+gap = 10
+margin = 8
+radius = 8
+opacity = 1.0
+magnify = 1.0
+indicator = "line"
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify"]
+
+[launcher]
+view = "window"
+columns = 5
+rows = 3
+icon_size = 52
+opacity = 1.0
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify", "Claude", "Blender 5.3", "Settings"]

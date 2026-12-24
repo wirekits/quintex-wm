@@ -1,0 +1,122 @@
+name = "Terminal"
+font = "Cascadia Mono"
+time_format = "%H:%M:%S"
+date_format = "%Y-%m-%d"
+
+[colors]
+background = "#1a1b26"
+accent = "#7aa2f7"
+accent2 = "#9ece6a"
+text = "#c0caf5"
+
+[style]
+surface = "solid"
+edge = "accent"
+plates = "square"
+tint = "mono"
+
+[bar]
+style = "islands"
+height = 28
+margin = 8
+radius = 6
+opacity = 0.9
+title = "center"
+media = "off"
+custom = "left"
+custom_text = "~ *cpu* {cpu}  *ram* {ram}  *gpu* {gpu}"
+load = "off"
+
+[dock]
+align = "left"
+icon_size = 30
+margin = 8
+radius = 6
+opacity = 0.9
+magnify = 1.0
+indicator = "line"
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify"]
+
+[launcher]
+view = "window"
+columns = 6
+rows = 4
+icon_size = 40
+opacity = 0.94
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify", "Claude", "Blender 5.3", "Settings"]
+
+[[widgets]]
+kind = "text"
+text = "*{user}*@*{pc}*\n----------------\n*os*      Windows\n*wm*      Quintex\n*uptime*  {uptime}\n*memory*  {ram_used} / {ram_total}\n*disk*    {disk_free} free\n*gpu*     {gpu} {gpu_temp}\n*net*     {down} / {up}"
+size = 17
+w = 700
+sheet = "solid"
+opacity = 0.85
+radius = 8
+padding = 22
+x = 0.03
+y = 0.12
+
+[[widgets]]
+kind = "meter"
+metric = "cpu"
+gauge = "graph"
+w = 380
+h = 130
+size = 14
+thick = 6
+sheet = "solid"
+opacity = 0.85
+radius = 8
+padding = 14
+x = 0.972
+y = 0.09
+
+[[widgets]]
+kind = "meter"
+metric = "download"
+gauge = "graph"
+color2 = "accent2"
+w = 380
+h = 130
+size = 14
+thick = 6
+sheet = "solid"
+opacity = 0.85
+radius = 8
+padding = 14
+x = 0.972
+y = 0.245
+
+[[widgets]]
+kind = "meter"
+metric = "ram"
+gauge = "segments"
+count = 30
+w = 380
+h = 62
+size = 14
+thick = 12
+sheet = "solid"
+opacity = 0.85
+radius = 8
+padding = 14
+x = 0.972
+y = 0.376
+
+[[widgets]]
+kind = "meter"
+metric = "disk"
+gauge = "segments"
+color2 = "accent2"
+count = 30
+w = 380
+h = 62
+size = 14
+thick = 12
+sheet = "solid"
+opacity = 0.85
+radius = 8
+padding = 14
+x = 0.972
+y = 0.447

@@ -1,0 +1,101 @@
+name = "Dashboard"
+
+[colors]
+
+[style]
+grain = 0.15
+
+[dock]
+icon_size = 44
+margin = 10
+radius = 20
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify"]
+
+[launcher]
+view = "window"
+columns = 6
+rows = 3
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify", "Claude", "Blender 5.3", "Settings"]
+
+[[widgets]]
+kind = "text"
+text = "{time}"
+size = 120
+weight = "bold"
+w = 700
+x = 0.036
+y = 0.05
+
+[[widgets]]
+kind = "text"
+text = "{greeting}, *{user}*\n{date:%A}, {date:%e %B}"
+size = 24
+w = 700
+x = 0.036
+y = 0.21
+
+[[widgets]]
+kind = "player"
+w = 380
+h = 136
+size = 16
+sheet = "theme"
+padding = 16
+x = 0.04
+y = 0.355
+
+[[widgets]]
+kind = "todo"
+caption = "To do"
+text = "Right-click any widget to change it\nDrag widgets while settings are open\nx Look around"
+size = 15
+w = 380
+sheet = "theme"
+padding = 16
+x = 0.04
+y = 0.57
+
+[[widgets]]
+kind = "calendar"
+size = 14
+sheet = "theme"
+padding = 18
+x = 0.96
+y = 0.065
+
+[[widgets]]
+kind = "meter"
+metric = "cpu"
+w = 114
+h = 114
+size = 22
+sheet = "theme"
+padding = 14
+thick = 9
+x = 0.8925
+y = 0.395
+
+[[widgets]]
+kind = "meter"
+metric = "ram"
+color2 = "accent2"
+w = 114
+h = 114
+size = 22
+sheet = "theme"
+padding = 14
+thick = 9
+x = 0.9615
+y = 0.395
+
+[[widgets]]
+kind = "meter"
+metric = "download"
+gauge = "graph"
+w = 246
+h = 130
+size = 14
+sheet = "theme"
+padding = 16
+x = 0.9625
+y = 0.555

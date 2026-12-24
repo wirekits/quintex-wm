@@ -1,0 +1,37 @@
+name = "Air"
+font = "Bahnschrift"
+
+[style]
+surface = "clear"
+edge = "off"
+plates = "off"
+tint = "mono"
+
+[bar]
+style = "clear"
+height = 36
+margin = 0
+title = "off"
+load = "off"
+
+[dock]
+icon_size = 40
+gap = 16
+margin = 10
+magnify = 1.25
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify"]
+
+[clock]
+digits = "line"
+horizontal = "left"
+vertical = "bottom"
+size = 190
+margin = 70
+
+[launcher]
+columns = 7
+rows = 4
+icon_size = 60
+opacity = 0.45
+labels = false
+pinned = ["File Explorer", "Brave", "Discord", "Steam", "Spotify", "Claude", "Blender 5.3", "Settings"]
