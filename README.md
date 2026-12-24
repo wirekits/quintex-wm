@@ -48,6 +48,10 @@ Tests: `cargo test --profile fast`. Tests that open real windows are ignored by 
 
 Version 0.1.0, developed and tested on Windows 11. Window effects rely on undocumented shell interfaces, so a Windows update can break them.
 
+## License
+
+[MIT](LICENSE).
+
 ## Credits
 
 Logo and icons: [Tabler Icons](https://tabler.io/icons), MIT — see [assets/logo-license.txt](assets/logo-license.txt).

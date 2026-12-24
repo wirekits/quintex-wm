@@ -2,6 +2,7 @@
 name = "quintex"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 
 [dependencies]
 tiny-skia = "0.11"
