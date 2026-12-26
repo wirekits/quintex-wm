@@ -494,14 +494,15 @@ impl Launcher {
 
     /// Просит недостающие иконки. true — какие-то загрузились.
     fn load_icons(&self, ctx: &Ctx) -> bool {
-        let rows = self.rows(&Grid::new(footing(ctx), config(ctx)));
+        let g = Grid::new(footing(ctx), config(ctx));
+        let (rows, pixels) = (self.rows(&g), g.icon * ctx.info.scale);
         let page = self.page(&rows);
         // Соседние страницы готовим заранее: иначе листались бы пустые плитки.
         let near = [Some(page), Some(page + 1), page.checked_sub(1)];
         let tiles = near.into_iter().flatten().flat_map(|p| rows.iter().filter(move |r| r.page == p)).flat_map(|r| &self.items[r.start..r.start + r.len]);
         let missing: Vec<String> =
-            tiles.filter_map(|&i| ctx.apps.list.get(i)).filter(|a| ctx.apps.ready(&a.id).is_none()).map(|a| a.id.clone()).collect();
-        !missing.is_empty() && ctx.apps.want(missing)
+            tiles.filter_map(|&i| ctx.apps.list.get(i)).filter(|a| !ctx.apps.has(&a.id, pixels)).map(|a| a.id.clone()).collect();
+        !missing.is_empty() && ctx.apps.want(missing, pixels)
     }
 
     fn launch(&self, ctx: &Ctx, index: usize) -> Action {
@@ -737,6 +738,10 @@ impl Block for Launcher {
             }
         }
         changed | self.load_icons(ctx) | self.advance(ctx)
+    }
+
+    fn rest(&mut self) {
+        self.scene = None;
     }
 
     fn draw(&mut self, ctx: &Ctx, cv: &mut Canvas) {

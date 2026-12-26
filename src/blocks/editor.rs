@@ -42,6 +42,8 @@ const LISTED: usize = 7;
 const ROOM: Area = Area { x: LEFT, y: TOP, w: WIDE, h: H - TOP - 18.0 };
 /// Окошко выбора из длинного списка: два столбца.
 const POPUP: Area = Area { x: LEFT, y: TOP, w: WIDE, h: H - TOP - 20.0 };
+/// Значок программы в списке выбора.
+const LIST_ICON: f32 = 24.0;
 const OPTIONS: usize = 14;
 /// Готовые цвета виджета вдобавок к цветам темы.
 const PAINTS: [&str; 6] = ["#ffffff", "#000000", "#ff5f6d", "#ffd24f", "#5cff8f", "#4f9dff"];
@@ -1144,8 +1146,8 @@ impl Editor {
         let Some(c) = &mut self.chooser else { return false };
         let names = c.visible().map(|(_, n)| n);
         if c.apps {
-            let missing: Vec<String> = names.filter_map(|n| ctx.apps.by_name(n)).filter(|a| ctx.apps.ready(&a.id).is_none()).map(|a| a.id.clone()).collect();
-            return !missing.is_empty() && ctx.apps.want(missing);
+            let missing: Vec<String> = names.filter_map(|n| ctx.apps.by_name(n)).filter(|a| !ctx.apps.has(&a.id, LIST_ICON * ctx.info.scale)).map(|a| a.id.clone()).collect();
+            return !missing.is_empty() && ctx.apps.want(missing, LIST_ICON * ctx.info.scale);
         }
         if !c.fonts {
             return false;
@@ -1578,7 +1580,7 @@ impl Editor {
             let mut x = a.x + 12.0;
             if c.apps {
                 let icon = ctx.apps.by_name(name).and_then(|app| ctx.apps.ready(&app.id)).flatten();
-                cv.app(icon.as_deref(), name, Area::new(x - 4.0, cy - 12.0, 24.0, 24.0), pal);
+                cv.app(icon.as_deref(), name, Area::new(x - 4.0, cy - LIST_ICON / 2.0, LIST_ICON, LIST_ICON), pal);
                 x += 30.0;
             }
             let room = a.x + a.w - x - if c.fonts { 100.0 } else { 34.0 };

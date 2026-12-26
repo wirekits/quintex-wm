@@ -24,6 +24,9 @@ pub struct App {
 
 /// Если крупной нет, Windows рисует мелкую в рамке: тогда просим размер поменьше.
 const ICON_SIZES: [i32; 4] = [128, 64, 48, 32];
+/// Значки до этого размера обходятся Windows дёшево. Крупнее — и на каждый она оставляет в нашем процессе
+/// свою копию 256×256: на все программы это 26 МБ против трёх.
+const SMALL: i32 = 48;
 
 #[derive(Default)]
 pub struct Apps {
@@ -38,7 +41,8 @@ pub struct Apps {
 /// Очередь к потоку, который достаёт иконки: на каждую уходит несколько миллисекунд, для кадра это много.
 #[derive(Default)]
 struct Loader {
-    wanted: Mutex<Vec<String>>,
+    /// Имя и хватит ли мелкого значка.
+    wanted: Mutex<Vec<(String, bool)>>,
     wake: Condvar,
     done: Mutex<Vec<(String, Option<Icon>)>>,
 }
@@ -50,14 +54,14 @@ impl Loader {
         }
         let mut known = std::collections::HashSet::new();
         loop {
-            let id = {
+            let (id, small) = {
                 let Ok(list) = self.wanted.lock() else { return };
                 let Ok(mut list) = self.wake.wait_while(list, |l| l.is_empty()) else { return };
                 list.remove(0)
             };
             // Пока иконка в пути, её просят снова.
-            if known.insert(id.clone()) {
-                let icon = load_icon(&id);
+            if known.insert((id.clone(), small)) {
+                let icon = load_icon(&id, small);
                 let Ok(mut done) = self.done.lock() else { return };
                 done.push((id, icon));
             }
@@ -99,15 +103,21 @@ pub fn enumerate() -> windows::core::Result<Vec<App>> {
     Ok(out)
 }
 
-fn load_icon(id: &str) -> Option<Icon> {
-    picture(&format!("shell:AppsFolder\\{id}")).map(Icon::new)
+fn load_icon(id: &str, small: bool) -> Option<Icon> {
+    let sizes = if small { &ICON_SIZES[2..] } else { &ICON_SIZES[..] };
+    let found = sized(&format!("shell:AppsFolder\\{id}"), sizes)?;
+    Some(if small { Icon::small(found) } else { Icon::new(found) })
 }
 
 /// Значок приложения или файла по его имени в оболочке Windows.
 pub fn picture(name: &str) -> Option<Pixmap> {
+    sized(name, &ICON_SIZES)
+}
+
+fn sized(name: &str, sizes: &[i32]) -> Option<Pixmap> {
     let factory: IShellItemImageFactory = unsafe { SHCreateItemFromParsingName(&HSTRING::from(name), None::<&IBindCtx>).ok()? };
     let mut best = None;
-    for size in ICON_SIZES {
+    for &size in sizes {
         let Some(pm) = icon_bitmap(&factory, size) else { continue };
         let done = !framed(&pm);
         best = Some(pm);
@@ -167,8 +177,21 @@ fn to_premultiplied_rgba(data: &mut [u8]) {
 }
 
 impl Apps {
+    /// Значок в полном размере: для дока и виджетов, где он крупный или растёт под мышью.
     pub fn icon(&self, id: &str) -> Option<Rc<Icon>> {
-        self.icons.borrow_mut().entry(id.to_string()).or_insert_with(|| load_icon(id).map(Rc::new)).clone()
+        if let Some(have) = self.icons.borrow().get(id) {
+            if !have.as_ref().is_some_and(|i| i.small) {
+                return have.clone();
+            }
+        }
+        let fresh = load_icon(id, false).map(Rc::new);
+        self.icons.borrow_mut().insert(id.to_string(), fresh.clone());
+        fresh
+    }
+
+    /// Хватит ли загруженного, чтобы нарисовать значок в `pixels` физических пикселей.
+    pub fn has(&self, id: &str, pixels: f32) -> bool {
+        self.icons.borrow().get(id).is_some_and(|i| !i.as_ref().is_some_and(|i| i.small && pixels > SMALL as f32))
     }
 
     /// Иконка, если она уже загружена; None — ещё нет, внутренний None — у приложения её нет.
@@ -176,8 +199,9 @@ impl Apps {
         self.icons.borrow().get(id).cloned()
     }
 
-    /// Загружает иконки в фоне. Прежний список забывается: важнее то, что нужно сейчас. true — что-то загрузилось.
-    pub fn want(&self, ids: Vec<String>) -> bool {
+    /// Загружает иконки в фоне, под место в `pixels` пикселей. Прежний список забывается: важнее то, что нужно сейчас.
+    /// true — что-то загрузилось.
+    pub fn want(&self, ids: Vec<String>, pixels: f32) -> bool {
         let mut loader = self.loader.borrow_mut();
         let loader = loader.get_or_insert_with(|| {
             let fresh = Arc::new(Loader::default());
@@ -186,12 +210,19 @@ impl Apps {
             fresh
         });
         if let Ok(mut wanted) = loader.wanted.lock() {
-            *wanted = ids;
+            let small = pixels <= SMALL as f32;
+            *wanted = ids.into_iter().map(|id| (id, small)).collect();
         }
         loader.wake.notify_one();
         let done = loader.done.lock().map(|mut d| std::mem::take(&mut *d)).unwrap_or_default();
         let any = !done.is_empty();
-        self.icons.borrow_mut().extend(done.into_iter().map(|(id, icon)| (id, icon.map(Rc::new))));
+        let mut icons = self.icons.borrow_mut();
+        for (id, icon) in done {
+            // Пока мелкий ехал, док мог уже взять полный: его не заменяем.
+            if !icons.get(&id).is_some_and(|have| have.as_ref().is_some_and(|i| !i.small)) {
+                icons.insert(id, icon.map(Rc::new));
+            }
+        }
         any
     }
 
@@ -231,5 +262,50 @@ impl Apps {
         unsafe {
             ShellExecuteW(None, w!("open"), &HSTRING::from(format!("shell:AppsFolder\\{id}")), None, None, SW_SHOWNORMAL);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_small_icon_is_not_enough_for_a_big_place() {
+        let apps = Apps::default();
+        let mut square = Pixmap::new(48, 48).unwrap();
+        square.fill(tiny_skia::Color::WHITE);
+        let icon = Icon::small(square);
+        assert!(icon.bleed, "a solid square fills the tile at this size too");
+        apps.icons.borrow_mut().insert("a".into(), Some(Rc::new(icon)));
+        assert!(apps.has("a", 48.0));
+        assert!(!apps.has("a", 96.0));
+        assert!(!apps.has("b", 48.0));
+    }
+
+    /// Все программы этого компьютера мелкими значками: `--ignored`. Крупными Windows оставляла себе 26 МБ.
+    #[test]
+    #[ignore]
+    fn windows_keeps_little_for_small_icons() {
+        use windows::Win32::System::Memory::{VirtualQuery, MEMORY_BASIC_INFORMATION, MEM_COMMIT, MEM_PRIVATE};
+        let committed = || {
+            let (mut at, mut sum) = (0usize, 0usize);
+            let mut m = MEMORY_BASIC_INFORMATION::default();
+            while unsafe { VirtualQuery(Some(at as *const _), &mut m, std::mem::size_of_val(&m)) } != 0 {
+                if m.State == MEM_COMMIT && m.Type == MEM_PRIVATE {
+                    sum += m.RegionSize;
+                }
+                at = m.BaseAddress as usize + m.RegionSize;
+            }
+            sum as f32 / 1048576.0
+        };
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        }
+        let apps = enumerate().unwrap();
+        let before = committed();
+        let loaded = apps.iter().filter_map(|a| load_icon(&a.id, true)).count();
+        let kept = committed() - before;
+        println!("{loaded} of {} icons, {kept:.1} MB kept", apps.len());
+        assert!(loaded * 10 > apps.len() * 9 && kept < 10.0);
     }
 }

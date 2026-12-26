@@ -198,7 +198,7 @@ impl Sense {
 
     fn meters(self) {
         let mut counters: Option<Counters> = None;
-        let mut nvidia = None;
+        let mut thermometer = None;
         loop {
             std::thread::sleep(Duration::from_secs(1));
             let (gpu, net) = (self.needed(GPU), self.needed(NET));
@@ -207,7 +207,7 @@ impl Sense {
             } else if counters.as_ref().map(|c| (c.gpu.is_some(), c.net.is_some())) != Some((gpu, net)) {
                 counters = Counters::open(gpu, net);
             }
-            let heat = self.needed(HEAT).then(|| nvidia.get_or_insert_with(Nvidia::open).as_ref().and_then(Nvidia::heat)).flatten();
+            let heat = self.needed(HEAT).then(|| thermometer.get_or_insert_with(Thermometer::open).as_ref().and_then(Thermometer::heat)).flatten();
             let (load, traffic) = counters.as_ref().map_or((None, (0.0, 0.0)), Counters::read);
             if let Ok(mut r) = self.readings.lock() {
                 (r.gpu, r.traffic, r.heat) = (load, traffic, heat);
@@ -495,30 +495,56 @@ impl Drop for Counters {
     }
 }
 
-/// Температура видеокарты NVIDIA: её отдаёт только библиотека драйвера.
-struct Nvidia {
-    device: *mut std::ffi::c_void,
-    temperature: unsafe extern "C" fn(*mut std::ffi::c_void, u32, *mut u32) -> u32,
+/// Температура видеокарты, та же, что в диспетчере задач. Спрашиваем у самой Windows:
+/// библиотека драйвера ради одного числа стоила 20 МБ памяти и знала только NVIDIA.
+struct Thermometer {
+    adapter: u32,
 }
 
-impl Nvidia {
+impl Thermometer {
     fn open() -> Option<Self> {
-        use windows::core::s;
-        use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32};
+        use windows::Wdk::Graphics::Direct3D::{D3DKMTOpenAdapterFromLuid, D3DKMT_OPENADAPTERFROMLUID};
+        use windows::Win32::Graphics::Dxgi::{CreateDXGIFactory1, IDXGIFactory1};
         unsafe {
-            let lib = LoadLibraryExW(w!("nvml.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32).ok()?;
-            let init: unsafe extern "C" fn() -> u32 = std::mem::transmute(GetProcAddress(lib, s!("nvmlInit_v2"))?);
-            let first: unsafe extern "C" fn(u32, *mut *mut std::ffi::c_void) -> u32 =
-                std::mem::transmute(GetProcAddress(lib, s!("nvmlDeviceGetHandleByIndex_v2"))?);
-            let temperature = std::mem::transmute(GetProcAddress(lib, s!("nvmlDeviceGetTemperature"))?);
-            let mut device = std::ptr::null_mut();
-            (init() == 0 && first(0, &mut device) == 0).then_some(Self { device, temperature })
+            let factory: IDXGIFactory1 = CreateDXGIFactory1().ok()?;
+            for i in 0.. {
+                let desc = factory.EnumAdapters1(i).ok()?.GetDesc1().ok()?;
+                let mut found = D3DKMT_OPENADAPTERFROMLUID { AdapterLuid: desc.AdapterLuid, hAdapter: 0 };
+                if D3DKMTOpenAdapterFromLuid(&mut found).is_ok() {
+                    // Программные и виртуальные адаптеры температуры не знают: идём дальше.
+                    let card = Self { adapter: found.hAdapter };
+                    if card.heat().is_some() {
+                        return Some(card);
+                    }
+                }
+            }
+            None
         }
     }
 
     fn heat(&self) -> Option<f32> {
-        let mut t = 0;
-        (unsafe { (self.temperature)(self.device, 0, &mut t) } == 0).then_some(t as f32)
+        use windows::Wdk::Graphics::Direct3D::{
+            D3DKMTQueryAdapterInfo, D3DKMT_ADAPTER_PERFDATA, D3DKMT_QUERYADAPTERINFO, KMTQAITYPE_ADAPTERPERFDATA,
+        };
+        let mut data = D3DKMT_ADAPTER_PERFDATA::default();
+        let mut query = D3DKMT_QUERYADAPTERINFO {
+            hAdapter: self.adapter,
+            Type: KMTQAITYPE_ADAPTERPERFDATA,
+            pPrivateDriverData: std::ptr::from_mut(&mut data).cast(),
+            PrivateDriverDataSize: std::mem::size_of_val(&data) as u32,
+        };
+        // Температура приходит в десятых долях градуса.
+        let told = unsafe { D3DKMTQueryAdapterInfo(&mut query) }.is_ok();
+        (told && data.Temperature > 0).then(|| data.Temperature as f32 / 10.0)
+    }
+}
+
+impl Drop for Thermometer {
+    fn drop(&mut self) {
+        use windows::Wdk::Graphics::Direct3D::{D3DKMTCloseAdapter, D3DKMT_CLOSEADAPTER};
+        unsafe {
+            let _ = D3DKMTCloseAdapter(&D3DKMT_CLOSEADAPTER { hAdapter: self.adapter });
+        }
     }
 }
 
@@ -631,6 +657,15 @@ fn execute(command: &str, limit: Duration) -> String {
 mod tests {
     use super::*;
     use crate::preset::Widget;
+
+    /// Нужна настоящая видеокарта: `--ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn reads_the_card_temperature() {
+        let heat = Thermometer::open().and_then(|t| t.heat()).expect("no temperature");
+        println!("GPU {heat} C");
+        assert!((15.0..110.0).contains(&heat));
+    }
 
     #[test]
     fn spectrum_finds_the_tone() {

@@ -1226,6 +1226,8 @@ impl App {
         let fresh = self.shared.backdrop.lock().ok().and_then(|b| b.clone());
         if fresh.as_ref().map(|b| b.id) != self.backdrop.as_ref().map(|b| b.id) {
             self.backdrop = fresh;
+            // У закрытого лаунчера картинка на весь экран осталась от старого снимка: держать её незачем.
+            self.slots.iter_mut().filter(|s| !s.visible).for_each(|s| s.block.rest());
             let flows = self.flows();
             self.slots.iter_mut().for_each(|s| (s.dirty, s.flow) = (true, flows));
         }

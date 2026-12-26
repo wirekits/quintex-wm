@@ -300,6 +300,8 @@ pub trait Block {
 
     /// Холст уже очищен в прозрачный. Прозрачные пиксели пропускают клики.
     fn draw(&mut self, ctx: &Ctx, canvas: &mut Canvas);
+    /// Окно закрыто, а снимок фона сменился: крупные кеши больше ни на что не годны, отдать их.
+    fn rest(&mut self) {}
 
     fn event(&mut self, ctx: &Ctx, event: Event) -> Action;
 

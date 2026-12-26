@@ -33,6 +33,8 @@ pub struct Icon {
     dyed: RefCell<Vec<(Dye, u32, Arc<Pixmap>)>>,
     /// Картинка сама сплошной квадрат: её кладём во всю плитку.
     pub bleed: bool,
+    /// Взят мелким: для крупного места его надо брать заново.
+    pub small: bool,
 }
 
 /// Границы видимой части: (x, y, ширина, высота).
@@ -64,15 +66,24 @@ pub fn framed(pm: &Pixmap) -> bool {
 
 impl Icon {
     pub fn new(source: Pixmap) -> Self {
+        Self::made(source, 56)
+    }
+
+    /// Значок, взятый мелким: сплошной квадрат узнаём и в этом размере.
+    pub fn small(source: Pixmap) -> Self {
+        Self { small: true, ..Self::made(source, 48) }
+    }
+
+    fn made(source: Pixmap, solid_from: u32) -> Self {
         let square = Self::crop(&source).unwrap_or(source);
         let solid = square.pixels().iter().filter(|p| p.alpha() > 200).count();
-        let bleed = square.width() >= 56 && solid as f32 > 0.88 * (square.width() * square.height()) as f32;
+        let bleed = square.width() >= solid_from && solid as f32 > 0.88 * (square.width() * square.height()) as f32;
         let mut mips = vec![square];
         while let Some(last) = mips.last().filter(|m| m.width() >= 48) {
             let Some(half) = Self::half(last) else { break };
             mips.push(half);
         }
-        Self { mips, dyed: RefCell::default(), bleed }
+        Self { mips, dyed: RefCell::default(), bleed, small: false }
     }
 
     /// Квадрат вокруг видимой части.
